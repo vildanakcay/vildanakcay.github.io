@@ -52,14 +52,14 @@
     WEA.Owl = function() {
         var owlslider = $("div.owl-carousel");
         if (owlslider.length > 0) {
-            loadScript('js/owl.carousel.min.js', function() {
+            var initOwl = function() {
                 owlslider.each(function() {
                     var $this = $(this),
                         $items = ($this.data('items')) ? $this.data('items') : 1,
                         $loop = ($this.attr('data-loop')) ? $this.data('loop') : true,
                         $navdots = ($this.data('nav-dots')) ? $this.data('nav-dots') : false,
                         $navarrow = ($this.data('nav-arrow')) ? $this.data('nav-arrow') : false,
-                        $autoplay = ($this.attr('data-autoplay')) ? $this.data('autoplay') : true,
+                        $autoplay = ($this.attr('data-autoplay')) !== undefined ? $this.data('autoplay') : true,
                         $autospeed = ($this.attr('data-autospeed')) ? $this.data('autospeed') : 5000,
                         $smartspeed = ($this.attr('data-smartspeed')) ? $this.data('smartspeed') : 1000,
                         $autohgt = ($this.data('autoheight')) ? $this.data('autoheight') : false,
@@ -88,7 +88,12 @@
                         autoplayHoverPause: true
                     });
                 });
-            });
+            };
+            if (typeof $.fn.owlCarousel === 'function') {
+                initOwl();
+            } else {
+                loadScript('js/owl.carousel.min.js', initOwl);
+            }
         }
     }
 
@@ -135,31 +140,18 @@
     }
 
     /*--------------------
-    * Masonry
+    * Masonry (disabled on CSS Grid portfolio to prevent layout shift)
     ----------------------*/
     WEA.masonry = function() {
-        var portfolioWork = $('.portfolio-content');
-        if ($(".portfolio-content").exists()) {
+        var portfolioWork = $('.portfolio-content.use-isotope');
+        if (portfolioWork.exists()) {
             loadScript('js/isotope.pkgd.min.js', function() {
-                if ($(".portfolio-content").exists()) {
-                    $(portfolioWork).isotope({
-                        resizable: false,
-                        itemSelector: '.grid-item',
-                        layoutMode: 'masonry',
-                        filter: '*'
-                    });
-                    //Filtering items on portfolio.html
-                    var portfolioFilter = $('.filter li');
-                    // filter items on button click
-                    $(portfolioFilter).on('click', function() {
-                        var filterValue = $(this).attr('data-filter');
-                        portfolioWork.isotope({ filter: filterValue });
-                    });
-                    //Add/remove class on filter list
-                    $(portfolioFilter).on('click', function() {
-                        $(this).addClass('active').siblings().removeClass('active');
-                    });
-                }
+                $(portfolioWork).isotope({
+                    resizable: false,
+                    itemSelector: '.grid-item',
+                    layoutMode: 'masonry',
+                    filter: '*'
+                });
             });
         }
     }
